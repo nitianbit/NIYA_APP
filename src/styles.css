@@ -84,8 +84,9 @@ svg { flex-shrink: 0; }
 .support-note strong { font-size: 14px; }
 .support-note p { font-size: 13px; color: #72574c; margin-top: 4px; }
 .bottom-nav { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); }
-.bottom-nav > div { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 920px; margin: 0 auto; padding: 8px 18px; }
-.bottom-nav a { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #697489; font-size: 12px; font-weight: 550; border-radius: 18px; width: 104px; max-width: 100%; justify-self: center; }
+.bottom-nav > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 920px; margin: 0 auto; padding: 8px 18px; }
+.bottom-nav a { min-width: 0; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #697489; font-size: 12px; font-weight: 550; border-radius: 18px; width: 100%; max-width: 104px; justify-self: center; }
+.bottom-nav span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .bottom-nav a[aria-current] { color: var(--blue); background: #e7f4ff; font-weight: 700; }
 .cover-list { display: grid; gap: 22px; }
 .policy-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; padding: 23px; }
@@ -262,3 +263,19 @@ svg { flex-shrink: 0; }
 .claim-doc-upload label { display: grid; gap: 6px; }
 .claim-doc-upload input, .claim-doc-upload select { max-width: 100%; min-width: 0; }
 .claim-checklist { padding-left: 20px; line-height: 1.8; }
+
+/* Network hospitals reuse the app's plain row, search and pager styles. */
+.hospital-search { margin-bottom: 20px; }
+.hospital-search label { display: block; font-weight: 650; font-size: 13px; margin-bottom: 9px; }
+.hospital-search > div { display: flex; gap: 10px; flex-wrap: wrap; }
+.hospital-search input { flex: 1 1 220px; min-width: 0; min-height: 48px; background: #fff; color: var(--ink); border: 1px solid #becbd6; border-radius: 10px; padding: 10px 12px; font-size: 16px; }
+.hospital-search input::placeholder { color: #697b89; opacity: 1; font-size: 13px; }
+.hospital-count { font-size: 13px; margin-bottom: 12px; }
+.hospital-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.hospital-list li { display: flex; align-items: flex-start; gap: 14px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 17px; }
+.hospital-list li > div { min-width: 0; }
+.hospital-list h2 { font-size: 16px; overflow-wrap: anywhere; }
+.hospital-list p { font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
+.hospital-meta { color: #3b566e; font-weight: 600; }
+.hospital-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--sky); color: var(--blue); }
+.empty-state > .spin { color: var(--blue); }

@@ -36,6 +36,11 @@ export type Overview = {
   }[];
 };
 
+export type NetworkHospital = { id: string; name: string; address: string; city: string;
+  state: string; pincode: string; phone: string; levelOfCare: string };
+export type NetworkHospitalList = { ready: boolean; updatedAt: string | null; total: number;
+  page: number; pageSize: number; hospitals: NetworkHospital[] };
+
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) { super(message); }
 }
