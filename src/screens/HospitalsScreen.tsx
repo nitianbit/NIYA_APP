@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Building2, LoaderCircle, Search } from 'lucide-react';
 import { Empty, PageHeading } from '../components/ui';
-import { api, ApiError, type NetworkHospitalList } from '../lib/api';
+import { api, ApiError, type NetworkHospital, type NetworkHospitalList } from '../lib/api';
 import { useSession } from '../lib/session';
 
 const PAGE_SIZE = 25;
+
+/** Provider rows repeat values across fields — Puducherry arrives as both city and state. */
+function placeLine({ address, city, state, pincode }: NetworkHospital): string {
+  const parts: string[] = [];
+  for (const part of [address, city, state, pincode]) {
+    const value = part.trim();
+    if (value && !parts.some((kept) => kept.toLowerCase() === value.toLowerCase())) parts.push(value);
+  }
+  return parts.join(', ');
+}
 
 export default function HospitalsScreen() {
   const { token, signOut } = useSession();
@@ -38,7 +48,10 @@ export default function HospitalsScreen() {
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPage(1); setQuery(term.trim());
+    const next = term.trim();
+    // Unchanged term leaves state alone, so refetch directly; Search must always do something.
+    if (next === query && page === 1) { void load(); return; }
+    setPage(1); setQuery(next);
   }
 
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
@@ -69,7 +82,7 @@ export default function HospitalsScreen() {
             <span className="hospital-icon" aria-hidden="true"><Building2 size={20} /></span>
             <div>
               <h2>{hospital.name}</h2>
-              <p className="muted">{[hospital.address, hospital.city, hospital.state, hospital.pincode].filter(Boolean).join(', ')}</p>
+              <p className="muted">{placeLine(hospital)}</p>
               <p className="hospital-meta">{[hospital.levelOfCare, hospital.phone].filter(Boolean).join(' · ')}</p>
             </div>
           </li>)}</ul>
