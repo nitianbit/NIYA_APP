@@ -16,7 +16,7 @@ function placeLine({ address, city, state, pincode }: NetworkHospital): string {
   return parts.join(', ');
 }
 
-export default function HospitalsScreen() {
+export function BackendHospitalsScreen() {
   const { token, signOut } = useSession();
   const [term, setTerm] = useState('');
   const [query, setQuery] = useState('');
@@ -93,5 +93,14 @@ export default function HospitalsScreen() {
           </div> : null}
         </> : null}
     <p className="info-note">Cashless treatment still depends on your policy terms and the insurer’s approval at the time of admission. Confirm with the hospital before admission.</p>
+  </>;
+}
+
+// Temporary provider-hosted search; keep BackendHospitalsScreen for restoring API search.
+export default function HospitalsScreen() {
+  return <>
+    <a className="back-link" href="#/home">← Back</a>
+    <iframe className="hospital-frame" title="Medi Assist network hospital search"
+      src="https://mediassisttpa.in/network-hospital-search/" referrerPolicy="no-referrer" />
   </>;
 }

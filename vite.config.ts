@@ -31,7 +31,7 @@ export default defineConfig(({ command, mode }) => {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-src 'none'",
+    "frame-src https://mediassisttpa.in",
   ].join('; ');
   return {
     base: './',
