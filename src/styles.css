@@ -37,7 +37,7 @@ svg { flex-shrink: 0; }
 .muted, .page-note { color: var(--muted); }
 .eyebrow { font-size: 12px; line-height: 1.5; font-weight: 700; letter-spacing: .65px; text-transform: uppercase; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 25px; font-weight: 800; letter-spacing: 1px; }
-.brand-mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 50%; background: #b9e1ff; }
+.brand-mark { display: block; width: 37px; height: 43px; flex-shrink: 0; object-fit: contain; }
 .app-shell { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .app-header { position: sticky; top: 0; z-index: 4; background: rgba(243, 247, 251, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-width: 920px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(20px + env(safe-area-inset-top)) 24px 20px; }
 .app-header > a, .login-brand { text-decoration: none; min-height: 44px; }
