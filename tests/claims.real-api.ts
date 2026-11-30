@@ -46,7 +46,7 @@ test('employee creates and edits a shared draft, then retains one declared pendi
   });
   await page.getByRole('link', { name: 'View claims' }).click();
   await expect(page.getByRole('alert')).toContainText('Synthetic read failure');
-  await expect(page.getByRole('heading', { name: 'No intimations yet' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'No claims yet' })).toHaveCount(0);
   await expect(page.getByText('Records unavailable', { exact: true })).toBeVisible();
   await page.screenshot({ path: `/tmp/niya-claims-app-list-error-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();

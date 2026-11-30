@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, FileText } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { PageHeading, Empty } from '../components/ui';
 import { api, ApiError, dateLabel } from '../lib/api';
@@ -88,13 +88,14 @@ export default function ClaimsScreen() {
 
   if (!enabled) return <><PageHeading title="Claims" back /><Empty title="Claims are not available yet">Please contact your P&amp;C team for help.</Empty></>;
   return <>
-    <PageHeading title="Claims" description="Your claims, hospital admission intimations and family history." back />
+    <PageHeading title="Claims" description="File a claim and follow every step for your family." back />
     <p className="info-note"><strong>Saved with NIYA.</strong> Submitted claims stay pending for review. They are not sent to Medi Assist for now.</p>
     {error && (!selected || editing) ? <p className="error-message" role="alert">{error}</p> : null}
     {editing ? <ClaimForm reimbursementEnabled={Boolean(overview?.claims?.reimbursement) && (!selected || ['demo', 'mediassist_uat'].includes(selected.mode ?? ''))} token={token!} existing={selected} onCancel={() => { setEditing(false); setError(''); }} onSaved={(id) => { void open(id); }} onError={handleError} />
       : selected ? <section className="claim-detail" aria-label={selected.claimType === 'reimbursement' ? 'Reimbursement claim details' : 'Intimation details'}>
         <button className="text-button" onClick={back} disabled={busy}>Back to claims</button>
-        <div className="claim-title"><h2>{selected.memberName}</h2><span>{claimStateLabel(selected)}</span></div>
+        {selected.state === 'draft' && <ol className="claim-steps" aria-label="Claim progress"><li>1. Details saved</li><li aria-current="step">2. Review &amp; submit</li></ol>}
+        <div className="claim-title"><h2>{selected.memberName}</h2><span className={`claim-status claim-status-${selected.state}`}>{claimStateLabel(selected)}</span></div>
         <p className="muted">{selected.claimType === 'reimbursement' ? 'Reimbursement claim · ' : ''}{selected.relation} · {selected.policyName}</p>
         <dl className="claim-facts"><div><dt>Admission date</dt><dd>{dateLabel(selected.treatmentDate)}</dd></div><div><dt>Hospital</dt><dd>{selected.details.hospitalName}, {selected.details.hospitalCity}</dd></div><div><dt>Admission</dt><dd>{selected.details.admissionType === 'planned' ? 'Planned' : 'Emergency'}</dd></div><div><dt>Reason</dt><dd>{selected.details.reason}</dd></div>{selected.providerReference ? <div><dt>{selected.mode === 'mediassist_uat' ? 'Provider reference (UAT)' : 'Test reference'}</dt><dd>{selected.providerReference}</dd></div> : null}</dl>
         {selected.reimbursement && <dl className="claim-facts"><div><dt>Discharge date</dt><dd>{dateLabel(selected.reimbursement.dischargeDate)}</dd></div><div><dt>Diagnosis</dt><dd>{selected.reimbursement.diagnosis}</dd></div><div><dt>Claimed amount</dt><dd>₹{selected.reimbursement.claimedAmount.toLocaleString('en-IN')}</dd></div><div><dt>Hospital address</dt><dd>{selected.reimbursement.hospitalAddress}</dd></div><div><dt>Contact</dt><dd>{selected.reimbursement.contactEmail} · {selected.reimbursement.contactPhone}</dd></div></dl>}
@@ -109,8 +110,9 @@ export default function ClaimsScreen() {
         {selected.state === 'accepted' && ['demo', 'mediassist_uat'].includes(selected.mode ?? '') && selected.claimType === 'reimbursement' && overview?.claims?.reimbursement && <button className="button button-secondary" disabled={busy} onClick={() => { void sync(); }}>{selected.mode === 'mediassist_uat' ? 'Refresh provider status' : 'Refresh demo status'}</button>}
         <section className="plain-section"><h3>History</h3><ol className="claim-history">{history.map(item => <li key={item.id}><strong>{item.kind === 'submitted' && item.payload?.operationKind === 'documents' ? 'Document response submitted' : item.kind === 'submitted' && selected.claimType === 'reimbursement' ? 'Claim submitted' : historyLabel[item.kind] ?? 'Record updated'}</strong><span>Version {item.version} · {new Date(item.createdAt).toLocaleString('en-IN')}</span></li>)}</ol></section>
       </section> : <>
+        <section className="claims-intro"><span className="claims-intro-icon" aria-hidden="true"><FileText size={24} /></span><div><h2>Your claims, in one place</h2><p>Start with the admission details, add documents if needed, then review and submit.</p></div></section>
         <div className="claim-toolbar"><p className="muted">{error && !rows.length ? 'Records unavailable' : `${total} ${total === 1 ? 'record' : 'records'}`}</p><div className="claim-toolbar-actions"><button className="icon-button" aria-label="Refresh claims" title="Refresh claims" disabled={loading} onClick={() => { void load(); }}><RefreshCw className={loading ? 'spin' : ''} size={18} aria-hidden="true" /></button><button className="button button-primary" onClick={() => { setSelected(null); setEditing(true); setError(''); }}>{overview?.claims?.reimbursement ? 'New claim' : 'New intimation'}</button></div></div>
-        {loading ? <p role="status">Loading claims…</p> : error && !rows.length ? null : !rows.length ? <Empty title="No intimations yet">Start a draft when you need to tell us about a hospital admission.</Empty> : <ul className="claim-list">{rows.map(row => <li key={row.id}><button disabled={busy} onClick={() => { void open(row.id); }}><span><strong>{row.memberName}</strong><small>{row.claimType === 'reimbursement' ? 'Reimbursement · ' : ''}{row.hospitalName} · {dateLabel(row.treatmentDate)}</small></span><span>{row.insuranceStatus ? providerLabel(row) : claimStateLabel(row)}</span></button></li>)}</ul>}
+        {loading ? <p role="status">Loading claims…</p> : error && !rows.length ? null : !rows.length ? <Empty title="No claims yet">Use New claim to tell us about a hospital admission or request reimbursement. Your saved drafts and submitted claims will appear here.</Empty> : <ul className="claim-list">{rows.map(row => <li key={row.id}><button disabled={busy} onClick={() => { void open(row.id); }}><span><strong>{row.memberName}</strong><small>{row.claimType === 'reimbursement' ? 'Reimbursement · ' : 'Hospital admission · '}{row.hospitalName} · {dateLabel(row.treatmentDate)}</small></span><span className={`claim-status claim-status-${row.state}`}>{row.state === 'pending' ? claimStateLabel(row) : row.insuranceStatus ? providerLabel(row) : claimStateLabel(row)}</span></button></li>)}</ul>}
         {total > 20 ? <div className="claim-toolbar claim-pager"><button className="text-button" disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {Math.ceil(total / 20)}</span><button className="text-button" disabled={loading || page * 20 >= total} onClick={() => setPage(value => value + 1)}>Next</button></div> : null}
       </>}
   </>;
@@ -174,8 +176,9 @@ function ClaimForm({ token, existing, onCancel, onSaved, onError, reimbursementE
     finally { locked.current = false; setBusy(false); }
   }
   return <form className="claim-form" onSubmit={event => { void save(event); }} aria-label={claimType === 'reimbursement' ? 'Reimbursement draft' : 'Intimation draft'} aria-busy={optionsLoading || busy}>
+    <ol className="claim-steps" aria-label="Claim progress"><li aria-current="step">1. Details</li><li>2. Review &amp; submit</li></ol>
     <h2>{existing ? 'Edit draft' : claimType === 'reimbursement' ? 'New reimbursement claim' : 'New intimation'}</h2>
-    <p className="muted">Choose the cover and family member for the admission date.</p>
+    <p className="muted">Choose the cover and family member for the admission date. Your details are saved when you continue to the review step.</p>
     {optionsLoading ? <p className="field-help" role="status">Loading eligible cover and family members…</p> : null}
     <fieldset disabled={busy}>
       {reimbursementEnabled && <label>Claim journey<select value={claimType} onChange={event => setClaimType(event.target.value as 'intimation' | 'reimbursement')}><option value="intimation">Hospital admission / cashless intimation</option><option value="reimbursement">Reimbursement for paid expenses</option></select></label>}
