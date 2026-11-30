@@ -72,10 +72,10 @@ test('employee creates and edits a shared draft, then retains one declared pendi
   await form.getByLabel('Reason for admission').fill('Synthetic admission for browser verification.');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.screenshot({ path: `/tmp/niya-claims-app-form-${info.project.name}.png`, fullPage: true });
-  await form.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await form.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(form.getByRole('alert')).toContainText('Cannot reach NIYA');
   await expect(form.getByLabel('Hospital name')).toHaveValue(hospital);
-  await form.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await form.getByRole('button', { name: 'Next', exact: true }).click();
   await expect.poll(() => createAttempts).toBe(2);
   const detail = page.getByRole('region', { name: 'Intimation details' });
   await expect(detail.getByText(`${hospital}, Synthetic City`, { exact: true })).toBeVisible();
@@ -83,7 +83,7 @@ test('employee creates and edits a shared draft, then retains one declared pendi
   await expect(submit).toBeDisabled();
   await detail.getByRole('button', { name: 'Edit draft' }).click();
   await form.getByLabel('Hospital city').fill('Revised City');
-  await form.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await form.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(detail.getByText(`${hospital}, Revised City`, { exact: true })).toBeVisible();
   await detail.getByRole('checkbox').check();
   await submit.click();

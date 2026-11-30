@@ -1,4 +1,4 @@
-import { RefreshCw, FileText } from 'lucide-react';
+import { RefreshCw, FileText, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { PageHeading, Empty } from '../components/ui';
 import { api, ApiError, dateLabel } from '../lib/api';
@@ -194,6 +194,6 @@ function ClaimForm({ token, existing, onCancel, onSaved, onError, reimbursementE
       {claimType === 'reimbursement' && <ReimbursementFields value={reimbursement} onChange={setReimbursement} />}
     </fieldset>
     {error ? <div className="error-message" role="alert"><p>{error}</p>{!options ? <button type="button" className="text-button" disabled={busy} onClick={() => setOptionsRetry(value => value + 1)}>Retry cover options</button> : null}</div> : null}
-    <div className="claim-toolbar"><button type="button" className="button button-secondary" disabled={busy} onClick={onCancel}>Cancel</button><button className="button button-primary" disabled={busy || !options || !policy || !memberId}>{busy ? 'Saving…' : 'Save draft'}</button></div>
+    <div className="claim-toolbar"><button type="button" className="button button-secondary" disabled={busy} onClick={onCancel}>Cancel</button><button className="button button-primary" disabled={busy || !options || !policy || !memberId}>{busy ? 'Saving…' : 'Next'}<ArrowRight size={16} aria-hidden="true" /></button></div>
   </form>;
 }

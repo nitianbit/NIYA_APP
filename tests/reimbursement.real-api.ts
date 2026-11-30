@@ -35,7 +35,7 @@ test('employee reimbursement includes originals, additional documents and simula
   await form.getByRole('button', { name: 'Download blank claim form' }).click();
   expect((await blank).suggestedFilename()).toContain('claim-form.pdf');
   await page.screenshot({ path: `/tmp/niya-reimbursement-form-${info.project.name}.png`, fullPage: true });
-  await form.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await form.getByRole('button', { name: 'Next', exact: true }).click();
   const detail = page.getByRole('region', { name: 'Reimbursement claim details' });
   const documents = detail.getByRole('region', { name: 'Claim documents' });
   await expect(detail.getByRole('button', { name: 'Submit for review', exact: true })).toBeDisabled();

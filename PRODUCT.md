@@ -44,6 +44,6 @@ The demo shows clearly labelled simulated Processing, Documents requested, Appro
 
 ## Temporary claims hold and hospital search — 30 November 2026
 
-App-origin claims save as drafts until review and declaration. Submission then persists a `pending` case, operation and captured history in NIYA without publishing a dispatch job. The worker also holds older queued app cases. Admins can review these records under Administration → Claims data; staff-origin provider workflows remain available under their existing gates.
+App-origin claims save as drafts until review and declaration. Submission then persists a `pending` case, operation and captured history in NIYA without publishing a dispatch job. The worker also holds older queued app cases. Admins can review these records under Administration → Claims data; staff-origin provider workflows remain available under their existing gates. The employee form’s Next button saves a draft and opens review; it does not submit it.
 
 Network hospitals temporarily embeds https://mediassisttpa.in/network-hospital-search/ instead of calling the NIYA hospital API. The original API screen is retained. The screen shows only a back link and the embedded search. Medi Assist’s cross-origin framing policy controls whether the embed can load.
