@@ -1,13 +1,13 @@
 import type { Member } from './api';
-export type ClaimState = 'draft' | 'queued' | 'accepted' | 'confirmation_pending' | 'blocked';
+export type ClaimState = 'draft' | 'pending' | 'queued' | 'accepted' | 'confirmation_pending' | 'blocked';
 export const claimStates: Record<ClaimState, string> = {
-  draft: 'Draft', queued: 'Waiting to send', accepted: 'Test received',
+  draft: 'Draft', pending: 'Pending review', queued: 'Waiting to send', accepted: 'Test received',
   confirmation_pending: 'Receipt needs confirmation', blocked: 'Sending stopped',
 };
 export type ClaimSummary = {
   id: string; memberName: string; relation: string; policyId: string; policyName: string;
   memberId: string; treatmentDate: number; hospitalName: string; state: ClaimState;
-  mode?: 'fake' | 'demo' | 'mediassist_uat'; claimType?: 'intimation' | 'reimbursement'; insuranceStatus?: string | null; approvedAmount?: number | null; paidAmount?: number | null; lastSyncedAt?: string | null; isTest?: boolean; providerReady?: boolean; providerStatus?: string | null;
+  mode?: 'fake' | 'demo' | 'mediassist_uat'; claimType?: 'intimation' | 'reimbursement'; insuranceStatus?: string | null; approvedAmount?: number | null; paidAmount?: number | null; lastSyncedAt?: string | null; isTest?: boolean; providerReady?: boolean; submissionHeld?: boolean; providerStatus?: string | null;
   version: number; providerReference: string | null; createdAt: string;
 };
 export type ClaimDetails = ClaimSummary & { reimbursement?: Reimbursement | null; documents?: ClaimDocument[]; details: {

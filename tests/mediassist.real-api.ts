@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 const backend = 'http://127.0.0.1:4176';
-test('employee UAT screen waits for verified mapping and distinguishes provider settlement from payment', async ({ page, request }) => {
+test('employee UAT submissions are held locally while previous provider settlements remain readable', async ({ page, request }) => {
   await page.context().route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
   const fixture = await (await request.get(`${backend}/__test/fixture`)).json();
   const cover = await (await request.post(`${backend}/__test/claims/demo`)).json();
@@ -27,8 +27,8 @@ test('employee UAT screen waits for verified mapping and distinguishes provider 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await page.getByRole('link', { name: 'View claims' }).click();
   await page.getByRole('button').filter({ hasText: 'UAT Hospital' }).click();
   await page.getByRole('checkbox').check();
-  await expect(page.getByRole('button', { name: 'Submit to Medi Assist (UAT)' })).toBeDisabled();
-  await expect(page.getByText('Broker Admin must verify', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Submit for review' })).toBeEnabled();
+  await expect(page.getByText('Broker Admin must verify', { exact: false })).toHaveCount(0);
   Object.assign(claim, { providerReady: true, state: 'accepted', providerReference: 'UAT-001', insuranceStatus: 'settled', providerStatus: 'Settled' });
   await page.getByRole('button', { name: 'Back to claims' }).click();
   await page.getByRole('button').filter({ hasText: 'UAT Hospital' }).click();

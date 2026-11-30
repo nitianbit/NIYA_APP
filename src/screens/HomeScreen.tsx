@@ -36,7 +36,7 @@ export default function HomeScreen() {
       </a>
       {claims ? <a className="tile" href="#/claims">
         <span className="tile-icon" aria-hidden="true"><FileText size={23} /></span>
-        <h2>Claims</h2><p>{claims.reimbursement ? 'File a test reimbursement and follow your family’s claim history.' : 'Tell us about a hospital admission and see your family’s intimation history.'}</p>
+        <h2>Claims</h2><p>{claims.reimbursement ? 'File a reimbursement and follow your family’s claim history.' : 'Tell us about a hospital admission and see your family’s intimation history.'}</p>
         <span className="tile-go">View claims <span aria-hidden="true">→</span></span>
       </a> : null}
       <a className="tile" href="#/family">

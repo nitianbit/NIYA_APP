@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 const backend = 'http://127.0.0.1:4176';
-test('employee creates and edits a shared draft, then sends one declared test intimation', async ({ page, request }, info) => {
+test('employee creates and edits a shared draft, then retains one declared pending intimation', async ({ page, request }, info) => {
   await page.context().route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
   const fixture = await (await request.get(`${backend}/__test/fixture`)).json();
   const claims = await (await request.post(`${backend}/__test/claims/setup`)).json();
@@ -79,7 +79,7 @@ test('employee creates and edits a shared draft, then sends one declared test in
   await expect.poll(() => createAttempts).toBe(2);
   const detail = page.getByRole('region', { name: 'Intimation details' });
   await expect(detail.getByText(`${hospital}, Synthetic City`, { exact: true })).toBeVisible();
-  const submit = detail.getByRole('button', { name: 'Submit test intimation' });
+  const submit = detail.getByRole('button', { name: 'Submit for review' });
   await expect(submit).toBeDisabled();
   await detail.getByRole('button', { name: 'Edit draft' }).click();
   await form.getByLabel('Hospital city').fill('Revised City');
@@ -87,13 +87,13 @@ test('employee creates and edits a shared draft, then sends one declared test in
   await expect(detail.getByText(`${hospital}, Revised City`, { exact: true })).toBeVisible();
   await detail.getByRole('checkbox').check();
   await submit.click();
-  await expect(detail.getByText('Waiting to send', { exact: true })).toBeVisible();
+  await expect(detail.getByText('Pending review', { exact: true })).toBeVisible();
   await request.post(`${backend}/__test/claims/drain`);
   await detail.getByRole('button', { name: 'Refresh status' }).click();
-  await expect(detail.getByText('Test received', { exact: true })).toBeVisible();
+  await expect(detail.getByText('Pending review', { exact: true })).toBeVisible();
   await expect(detail.getByText('Draft updated', { exact: true })).toBeVisible();
-  await expect(detail.getByText('Intimation submitted', { exact: true })).toBeVisible();
-  await expect(detail.locator('dd').filter({ hasText: /^TEST-/ })).toBeVisible();
+  await expect(detail.getByText('Submitted for review', { exact: true })).toBeVisible();
+  await expect(detail.locator('dd').filter({ hasText: /^TEST-/ })).toHaveCount(0);
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain(hospital);
   await expect(page.getByText(/premium/i)).toHaveCount(0);
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
@@ -103,5 +103,5 @@ test('employee creates and edits a shared draft, then sends one declared test in
   await page.screenshot({ path: `/tmp/niya-claims-app-${info.project.name}.png`, fullPage: true });
   const login = await (await request.post(`${backend}/api/auth/login`, { data: { email: 'hr_admin@example.test', password: fixture.password } })).json();
   const result = await (await request.get(`${backend}/api/claim-cases?employeeId=${claims.employeeId}`, { headers: { Authorization: `Bearer ${login.accessToken}` } })).json();
-  expect(result.cases.some((item: { hospitalName: string; state: string }) => item.hospitalName === hospital && item.state === 'accepted')).toBe(true);
+  expect(result.cases.some((item: { hospitalName: string; state: string }) => item.hospitalName === hospital && item.state === 'pending')).toBe(true);
 });
