@@ -96,11 +96,12 @@ export function BackendHospitalsScreen() {
   </>;
 }
 
-// Temporary provider-hosted search; keep BackendHospitalsScreen for restoring API search.
+export const HOSPITAL_SEARCH_URL = 'https://mediassisttpa.in/network-hospital-search/';
+
+// Keep old hospital bookmarks usable and retain BackendHospitalsScreen for restoring API search.
 export default function HospitalsScreen() {
   return <>
     <a className="back-link" href="#/home">← Back</a>
-    <iframe className="hospital-frame" title="Medi Assist network hospital search"
-      src="https://mediassisttpa.in/network-hospital-search/" referrerPolicy="no-referrer" />
+    <a className="button button-primary" href={HOSPITAL_SEARCH_URL} target="_blank" rel="noopener noreferrer">Open hospital search ↗</a>
   </>;
 }

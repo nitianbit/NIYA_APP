@@ -297,7 +297,6 @@ svg { flex-shrink: 0; }
 .hospital-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--sky); color: var(--blue); }
 .empty-state > .spin { color: var(--blue); }
 
-.hospital-frame { display: block; width: 100%; height: 70dvh; min-height: 420px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
 
 .claims-intro { display: flex; align-items: flex-start; gap: 16px; padding: 22px 0 8px; }
 .claims-intro h2 { font-size: 18px; margin-bottom: 6px; }

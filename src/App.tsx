@@ -7,7 +7,7 @@ import ClaimsScreen from './screens/ClaimsScreen';
 import CoverScreen from './screens/CoverScreen';
 import FamilyScreen from './screens/FamilyScreen';
 import HomeScreen from './screens/HomeScreen';
-import HospitalsScreen from './screens/HospitalsScreen';
+import HospitalsScreen, { HOSPITAL_SEARCH_URL } from './screens/HospitalsScreen';
 import LoginScreen from './screens/LoginScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import './styles.css';
@@ -60,7 +60,7 @@ function EmployeeApp() {
     {overview ? <nav className="bottom-nav" aria-label="Main navigation"><div>
       <a href="#/home" aria-current={route === 'home' ? 'page' : undefined}><Home size={22} aria-hidden="true" /><span>Home</span></a>
       <a href="#/cover" aria-current={route === 'cover' ? 'page' : undefined}><ShieldCheck size={22} aria-hidden="true" /><span>Cover</span></a>
-      <a href="#/hospitals" aria-current={route === 'hospitals' ? 'page' : undefined}><Building2 size={22} aria-hidden="true" /><span>Hospitals</span></a>
+      <a href={HOSPITAL_SEARCH_URL} target="_blank" rel="noopener noreferrer"><Building2 size={22} aria-hidden="true" /><span>Hospitals</span></a>
       <a href="#/profile" aria-current={route === 'profile' || route === 'family' ? 'page' : undefined}><UserRound size={22} aria-hidden="true" /><span>Profile</span></a>
     </div></nav> : null}
   </div>;
