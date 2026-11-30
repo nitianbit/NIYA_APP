@@ -298,3 +298,21 @@ svg { flex-shrink: 0; }
 .empty-state > .spin { color: var(--blue); }
 
 .hospital-frame { display: block; width: 100%; height: 70dvh; min-height: 420px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+
+.claim-list strong, .claim-list small, .claim-history span { display: block; }
+.claim-list button > span:last-child { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; background: var(--sky); white-space: nowrap; }
+.claim-list button > span:last-child, .claim-title > span { color: var(--blue); font-size: 13px; font-weight: 650; }
+.claim-form, .claim-detail { margin-top: 24px; }
+.claims-intro { display: flex; align-items: flex-start; gap: 16px; padding: 22px 0 8px; }
+.claims-intro h2 { font-size: 18px; margin-bottom: 6px; }
+.claims-intro p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.claims-intro-icon { flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px; background: var(--sky); color: var(--blue); border-radius: 14px; }
+.claim-form, .claim-detail { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: clamp(18px, 3vw, 28px); }
+.claim-steps { display: flex; gap: 12px; list-style: none; padding: 0; margin: 0 0 24px; font-size: 12px; color: var(--muted); }
+.claim-steps li { flex: 1; border-bottom: 3px solid var(--line); padding: 10px 0; }
+.claim-steps li[aria-current] { color: var(--blue); border-color: var(--blue); font-weight: 700; }
+.claim-title .claim-status { padding: 6px 12px; border-radius: 999px; background: var(--sky); }
+.claim-list button > span.claim-status-pending, .claim-title .claim-status-pending { color: #845008; background: #fff2d9; }
+.claim-list button > span.claim-status-draft { color: #526273; background: #f0f3f7; }
+.claim-list strong, .claim-list small, .claim-facts dd { overflow-wrap: anywhere; }
+.claim-list button > span:last-child { white-space: normal; max-width: 100%; }
