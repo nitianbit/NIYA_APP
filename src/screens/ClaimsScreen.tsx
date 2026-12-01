@@ -2,26 +2,28 @@ import { RefreshCw, FileText, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { PageHeading, Empty } from '../components/ui';
 import { api, ApiError, dateLabel } from '../lib/api';
-import { type ClaimSummary, type ClaimDetails, type ClaimOptions,
-  type ClaimList, type ClaimDetailResponse, type ClaimHistory } from '../lib/claim-cases';
+import { claimListStatus, claimStateLabel, employeeClaimsPath as base, listEmployeeClaims, providerLabel,
+  type ClaimSummary, type ClaimDetails, type ClaimOptions, type ClaimDetailResponse,
+  type ClaimHistory } from '../lib/claim-cases';
 import { ReimbursementFields, ClaimDocuments, emptyReimbursement } from '../components/ClaimDocuments';
-import { claimStateLabel, providerLabel } from '../lib/claim-cases';
 import { useSession } from '../lib/session';
 
-const base = '/api/employee/app/claims';
 const isoDate = (date: number) => String(date).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
 const today = () => new Date().toLocaleDateString('en-CA');
 const historyLabel: Record<string, string> = { created: 'Draft created', draft_updated: 'Draft updated',
   submitted: 'Submitted for review', provider_result: 'Delivery status updated', document_added: 'Document added', document_removed: 'Document removed', status_synced: 'Provider status refreshed', provider_linked: 'Provider identifiers confirmed', document_delivered: 'Document link fetched' };
 
-export default function ClaimsScreen() {
+export default function ClaimsScreen({ startNew = false }: { startNew?: boolean }) {
   const { token, overview, signOut } = useSession();
   const [rows, setRows] = useState<ClaimSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<ClaimDetails | null>(null);
   const [history, setHistory] = useState<ClaimHistory[]>([]);
-  const [editing, setEditing] = useState(false);
+  const startsInForm = startNew && Boolean(
+    overview?.covers.length && (overview.claims?.intimation || overview.claims?.reimbursement),
+  );
+  const [editing, setEditing] = useState(startsInForm);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export default function ClaimsScreen() {
     const request = ++epoch.current;
     setLoading(true); setError('');
     try {
-      const data = await api<ClaimList>(base, { token: token!, query: { page, limit: 20 } });
+      const data = await listEmployeeClaims(token!, page, 20);
       if (request !== epoch.current) return;
       if (!data.availability.enabled) throw new Error('Claims are not available right now. Please contact your P&C team.');
       setRows(data.cases); setTotal(data.total);
@@ -47,11 +49,11 @@ export default function ClaimsScreen() {
     finally { if (request === epoch.current) setLoading(false); }
   }, [token, page, handleError]);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || startsInForm) return;
     const requests = epoch;
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => { clearTimeout(timer); requests.current++; };
-  }, [enabled, load]);
+  }, [enabled, load, startsInForm]);
 
   async function open(id: string) {
     if (locked.current) return;
@@ -84,14 +86,33 @@ export default function ClaimsScreen() {
     } catch (cause) { handleError(cause); }
     finally { locked.current = false; setBusy(false); }
   }
-  function back() { setSelected(null); setHistory([]); setEditing(false); setError(''); void load(); }
+  function back() {
+    if (startNew) {
+      window.location.replace('#/claims');
+      return;
+    }
+    setSelected(null);
+    setHistory([]);
+    setEditing(false);
+    setError('');
+    void load();
+  }
+
+  function cancelEdit() {
+    if (startNew && !selected) {
+      window.location.replace('#/claims');
+      return;
+    }
+    setEditing(false);
+    setError('');
+  }
 
   if (!enabled) return <><PageHeading title="Claims" back /><Empty title="Claims are not available yet">Please contact your P&amp;C team for help.</Empty></>;
   return <>
     <PageHeading title="Claims" description="File a claim and follow every step for your family." back />
     <p className="info-note"><strong>Saved with NIYA.</strong> Submitted claims stay pending for review. They are not sent to Medi Assist for now.</p>
     {error && (!selected || editing) ? <p className="error-message" role="alert">{error}</p> : null}
-    {editing ? <ClaimForm reimbursementEnabled={Boolean(overview?.claims?.reimbursement) && (!selected || ['demo', 'mediassist_uat'].includes(selected.mode ?? ''))} token={token!} existing={selected} onCancel={() => { setEditing(false); setError(''); }} onSaved={(id) => { void open(id); }} onError={handleError} />
+    {editing ? <ClaimForm reimbursementEnabled={Boolean(overview?.claims?.reimbursement) && (!selected || ['demo', 'mediassist_uat'].includes(selected.mode ?? ''))} token={token!} existing={selected} onCancel={cancelEdit} onSaved={(id) => { void open(id); }} onError={handleError} />
       : selected ? <section className="claim-detail" aria-label={selected.claimType === 'reimbursement' ? 'Reimbursement claim details' : 'Intimation details'}>
         <button className="text-button" onClick={back} disabled={busy}>Back to claims</button>
         {selected.state === 'draft' && <ol className="claim-steps" aria-label="Claim progress"><li>1. Details saved</li><li aria-current="step">2. Review &amp; submit</li></ol>}
@@ -112,7 +133,7 @@ export default function ClaimsScreen() {
       </section> : <>
         <section className="claims-intro"><span className="claims-intro-icon" aria-hidden="true"><FileText size={24} /></span><div><h2>Your claims, in one place</h2><p>Start with the admission details, add documents if needed, then review and submit.</p></div></section>
         <div className="claim-toolbar"><p className="muted">{error && !rows.length ? 'Records unavailable' : `${total} ${total === 1 ? 'record' : 'records'}`}</p><div className="claim-toolbar-actions"><button className="icon-button" aria-label="Refresh claims" title="Refresh claims" disabled={loading} onClick={() => { void load(); }}><RefreshCw className={loading ? 'spin' : ''} size={18} aria-hidden="true" /></button><button className="button button-primary" onClick={() => { setSelected(null); setEditing(true); setError(''); }}>{overview?.claims?.reimbursement ? 'New claim' : 'New intimation'}</button></div></div>
-        {loading ? <p role="status">Loading claims…</p> : error && !rows.length ? null : !rows.length ? <Empty title="No claims yet">Use New claim to tell us about a hospital admission or request reimbursement. Your saved drafts and submitted claims will appear here.</Empty> : <ul className="claim-list">{rows.map(row => <li key={row.id}><button disabled={busy} onClick={() => { void open(row.id); }}><span><strong>{row.memberName}</strong><small>{row.claimType === 'reimbursement' ? 'Reimbursement · ' : 'Hospital admission · '}{row.hospitalName} · {dateLabel(row.treatmentDate)}</small></span><span className={`claim-status claim-status-${row.state}`}>{row.state === 'pending' ? claimStateLabel(row) : row.insuranceStatus ? providerLabel(row) : claimStateLabel(row)}</span></button></li>)}</ul>}
+        {loading ? <p role="status">Loading claims…</p> : error && !rows.length ? null : !rows.length ? <Empty title="No claims yet">Use New claim to tell us about a hospital admission or request reimbursement. Your saved drafts and submitted claims will appear here.</Empty> : <ul className="claim-list">{rows.map(row => <li key={row.id}><button disabled={busy} onClick={() => { void open(row.id); }}><span><strong>{row.memberName}</strong><small>{row.claimType === 'reimbursement' ? 'Reimbursement · ' : 'Hospital admission · '}{row.hospitalName} · {dateLabel(row.treatmentDate)}</small></span><span className={`claim-status claim-status-${row.state}`}>{claimListStatus(row)}</span></button></li>)}</ul>}
         {total > 20 ? <div className="claim-toolbar claim-pager"><button className="text-button" disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {Math.ceil(total / 20)}</span><button className="text-button" disabled={loading || page * 20 >= total} onClick={() => setPage(value => value + 1)}>Next</button></div> : null}
       </>}
   </>;

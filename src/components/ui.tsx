@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
-import niyaShield from '../assets/niya-shield.svg';
+import niyaLogo from '../assets/niya-logo.jpg';
 
 export function Brand() {
-  return <span className="brand"><img className="brand-mark" src={niyaShield} alt="" /><span>NIYA</span></span>;
+  return <img className="brand" src={niyaLogo} width={471} height={189} alt="NIYA – Insurance Redefined" />;
 }
 
 export function PageHeading({ title, description, back }: {

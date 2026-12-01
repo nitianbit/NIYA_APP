@@ -81,11 +81,18 @@ test('employee signs in, sees their family and separate covers, and signs out', 
   await signIn(page);
   await expect(page.getByText('Example Industries', { exact: true })).toBeVisible();
   await expect(page.getByText('2 covered members', { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: /E-cards.*View e-cards/ })).toHaveAttribute('href', '#/ecards');
-  await expect(page.locator('a, button').filter({ hasText: /apply for claim|find hospitals|services/i })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'View e-cards', exact: true })).toHaveAttribute('href', '#/ecards');
+  await expect(page.getByRole('link', { name: 'Claims', exact: true })).toHaveCount(0);
 
-  await page.getByRole('link', { name: /Your family.*View family/ }).click();
+  const familyLink = page.getByRole('link', { name: /View family/ });
+  const familyPanel = page.getByRole('region', { name: 'Your family', exact: true });
+  await expect(familyPanel.locator('.relationship-avatar')).toHaveCount(2);
+  await expect(familyPanel.locator('.relationship-avatar--woman'))
+    .toHaveCSS('background-image', /relationship-avatars/);
+  await familyLink.click();
   const fatherCard = page.locator('section').filter({ has: page.getByRole('heading', { name: father.fullName, exact: true }) });
+  await expect(fatherCard.locator('.relationship-avatar--father'))
+    .toHaveCSS('background-position', '50% 100%');
   await expect(fatherCard.getByText('20 Feb 1960', { exact: true })).toBeVisible();
   await expect(fatherCard.getByText('Male', { exact: true })).toBeVisible();
   await expect(page.getByText('This is your family roster.', { exact: false })).toBeVisible();
@@ -157,7 +164,7 @@ test('an expired session on refresh removes private screens and asks the employe
   await page.getByRole('button', { name: 'Refresh your details', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveText('Your session has expired. Please sign in again.');
-  await expect(page.getByText('Example Base GMI', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Shared family cover', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
   await page.goto('/#/family');
   await expect(page.getByText(father.fullName, { exact: true })).toHaveCount(0);
@@ -173,7 +180,12 @@ test('missing roster details and no current cover remain useful without inventin
   await signIn(page);
   await expect(page.getByRole('heading', { name: 'No current cover to show', exact: true })).toBeVisible();
   await expect(page.getByText(/Your P&C team can help if you expected a policy here/)).toBeVisible();
-  await page.getByRole('link', { name: /Your family.*View family/ }).click();
+  await expect(page.getByRole('link', { name: /1 on your roster/ })).toBeVisible();
+  const family = page.getByRole('region', { name: 'Your family', exact: true });
+  await expect(family.locator('.avatar')).toHaveText('PE');
+  await expect(family.locator('.relationship-avatar')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'View e-cards', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /View family/ }).click();
   await expect(page.getByRole('heading', { name: 'No dependents on your roster', exact: true })).toBeVisible();
   await expect(page.getByText('Not on file', { exact: true })).toHaveCount(2);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Cover', exact: true }).click();

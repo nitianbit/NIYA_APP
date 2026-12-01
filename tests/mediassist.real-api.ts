@@ -24,7 +24,7 @@ test('employee UAT submissions are held locally while previous provider settleme
   await expect(page.getByLabel('Verification code', { exact: true })).toBeVisible();
   const messages = await (await request.get(`${backend}/__test/mail`)).json();
   await page.getByLabel('Verification code', { exact: true }).fill(messages.filter((m: { to: string }) => m.to === fixture.email).at(-1).text.match(/\b\d{6}\b/)[0]);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await page.getByRole('link', { name: 'View claims' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Claims', exact: true }).click();
   await page.getByRole('button').filter({ hasText: 'UAT Hospital' }).click();
   await page.getByRole('checkbox').check();
   await expect(page.getByRole('button', { name: 'Submit for review' })).toBeEnabled();

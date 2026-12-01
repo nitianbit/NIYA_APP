@@ -15,7 +15,7 @@ test('employee reimbursement includes originals, additional documents and simula
   const messages = await (await request.get(`${backend}/__test/mail`)).json();
   await page.getByLabel('Verification code', { exact: true }).fill(messages.filter((mail: { to: string }) => mail.to === fixture.email).at(-1).text.match(/\b\d{6}\b/)[0]);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('link', { name: 'View claims' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Claims', exact: true }).click();
   await page.getByRole('button', { name: 'New claim', exact: true }).click();
   await page.getByLabel('Claim journey').selectOption('reimbursement');
   const form = page.getByRole('form', { name: 'Reimbursement draft' });

@@ -1,4 +1,6 @@
-import type { Member } from './api';
+import { api, type Member } from './api';
+
+export const employeeClaimsPath = '/api/employee/app/claims';
 export type ClaimState = 'draft' | 'pending' | 'queued' | 'accepted' | 'confirmation_pending' | 'blocked';
 export const claimStates: Record<ClaimState, string> = {
   draft: 'Draft', pending: 'Pending review', queued: 'Waiting to send', accepted: 'Test received',
@@ -20,6 +22,10 @@ export type ClaimOptions = { availability: { enabled: boolean; mode?: string }; 
 export type ClaimList = { availability: { enabled: boolean; mode?: string }; cases: ClaimSummary[]; total: number };
 export type ClaimDetailResponse = { claim: ClaimDetails; history: ClaimHistory[] };
 
+export function listEmployeeClaims(token: string, page: number, limit: number) {
+  return api<ClaimList>(employeeClaimsPath, { token, query: { page, limit } });
+}
+
 export type Reimbursement = { dischargeDate: number; hospitalAddress: string; diagnosis: string;
   claimedAmount: number; contactPhone: string; contactEmail: string };
 export type ClaimDocument = { id: string; name: string; category: string; bytes: number; mime: string; checksum: string };
@@ -29,3 +35,7 @@ export const providerStates: Record<string,string> = { settled: 'Settled (paymen
 
 export const claimStateLabel = (row: ClaimSummary) => row.mode === 'mediassist_uat' && row.state === 'accepted' ? 'TPA received (UAT)' : claimStates[row.state];
 export const providerLabel = (row: { mode?: string; insuranceStatus?: string | null; providerStatus?: string | null }) => (row.mode === 'mediassist_uat' ? 'Provider (UAT): ' : 'Simulated status: ') + (row.mode === 'mediassist_uat' && row.providerStatus ? row.providerStatus : providerStates[row.insuranceStatus ?? ''] ?? row.insuranceStatus ?? 'Not reported');
+
+export function claimListStatus(row: ClaimSummary) {
+  return row.state !== 'pending' && row.insuranceStatus ? providerLabel(row) : claimStateLabel(row);
+}

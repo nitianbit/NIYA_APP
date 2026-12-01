@@ -21,8 +21,10 @@ test('employee creates and edits a shared draft, then retains one declared pendi
   let createdId = '';
   let createAttempts = 0;
   await page.route('**/api/employee/app/claims**', async route => {
-    const path = new URL(route.request().url()).pathname;
-    if (route.request().method() === 'GET' && ((path.endsWith('/claims') && failList) || (path.endsWith('/options') && failOptions))) {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    const failClaimList = path.endsWith('/claims') && url.searchParams.get('limit') === '20' && failList;
+    if (route.request().method() === 'GET' && (failClaimList || (path.endsWith('/options') && failOptions))) {
       if (path.endsWith('/claims')) failList = false;
       await route.fulfill({ status: 500, json: { error: 'Synthetic read failure. Please retry.' } });
     } else if (route.request().method() === 'GET' && path.endsWith('/options')) {
@@ -44,12 +46,12 @@ test('employee creates and edits a shared draft, then retains one declared pendi
       }
     } else await route.fallback();
   });
-  await page.getByRole('link', { name: 'View claims' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Claims', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Synthetic read failure');
   await expect(page.getByRole('heading', { name: 'No claims yet' })).toHaveCount(0);
   await expect(page.getByText('Records unavailable', { exact: true })).toBeVisible();
   await page.screenshot({ path: `/tmp/niya-claims-app-list-error-${info.project.name}.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh claims', exact: true }).click();
   await page.getByRole('button', { name: 'New intimation', exact: true }).click();
   const form = page.getByRole('form', { name: 'Intimation draft' });
   await form.getByLabel('Hospital name').fill('Preserved during option retry');
@@ -101,6 +103,10 @@ test('employee creates and edits a shared draft, then retains one declared pendi
   expect(overflow).toBe(false);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.screenshot({ path: `/tmp/niya-claims-app-${info.project.name}.png`, fullPage: true });
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home', exact: true }).click();
+  const recent = page.getByRole('region', { name: 'Recent claim', exact: true });
+  await expect(recent.getByText('Hospital admission', { exact: true })).toBeVisible();
+  await expect(recent.getByText('Pending review', { exact: true })).toBeVisible();
   const login = await (await request.post(`${backend}/api/auth/login`, { data: { email: 'hr_admin@example.test', password: fixture.password } })).json();
   const result = await (await request.get(`${backend}/api/claim-cases?employeeId=${claims.employeeId}`, { headers: { Authorization: `Bearer ${login.accessToken}` } })).json();
   expect(result.cases.some((item: { hospitalName: string; state: string }) => item.hospitalName === hospital && item.state === 'pending')).toBe(true);
