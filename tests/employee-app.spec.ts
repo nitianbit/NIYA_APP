@@ -178,7 +178,7 @@ test('an expired session on refresh removes private screens and asks the employe
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();
 });
 
-test('employees without cover see only their available profile details', async ({ page }) => {
+test('employees without cover see their family and available profile details', async ({ page }) => {
   const empty: Overview = {
     profile: { ...employee, dateOfBirth: null, gender: '', phone: '', department: ' ', dateOfJoining: null },
     family: [father], covers: [],
@@ -187,19 +187,20 @@ test('employees without cover see only their available profile details', async (
   await signIn(page);
   await expect(page.getByRole('heading', { name: 'No current cover to show', exact: true })).toBeVisible();
   await expect(page.getByText(/Your P&C team can help if you expected a policy here/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /View family/ })).toHaveCount(0);
-  await expect(page.getByText(father.fullName, { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Family members', exact: true })
+    .getByText(father.fullName, { exact: true })).toBeVisible();
   await expect(page.locator('.home-company-logo')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View e-cards', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '2 family members. View family' }).click();
+  await expect(page.getByRole('heading', { name: 'Your family' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: father.fullName, exact: true })).toBeVisible();
+  await expect(page.getByText('No current policy cover is shown for this family.')).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'Profile', exact: true }).click();
   const details = page.getByRole('region', { name: 'Employee details' });
   await expect(details.getByText(employee.email, { exact: true })).toBeVisible();
   await expect(details.getByText(/Mobile number|Date of birth|Gender|Department|Date of joining|Not on file/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Your family', exact: true })).toHaveCount(0);
-  await page.evaluate(() => { window.location.hash = '#/family'; });
-  await expect(page.getByRole('heading', { name: 'No family members currently covered' })).toBeVisible();
-  await expect(page.getByText(father.fullName, { exact: true })).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Cover', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'No current cover to show', exact: true })).toBeVisible();
   await expect(page.getByText(/ask your P&C team to check your enrolment/)).toBeVisible();

@@ -1,15 +1,16 @@
 import { RelationshipAvatar } from '../components/RelationshipAvatar';
 import { Detail, Empty, PageHeading } from '../components/ui';
-import { coveredFamilyMembers, dateLabel } from '../lib/api';
+import { displayFamilyMembers, dateLabel } from '../lib/api';
 import { useSession } from '../lib/session';
 
 export default function FamilyScreen() {
   const { overview } = useSession();
   if (!overview) return null;
-  const members = coveredFamilyMembers(overview.covers);
+  const members = displayFamilyMembers(overview);
 
   return <>
     <PageHeading title="Your family" back />
+    {!overview.covers.length && <p className="page-note">No current policy cover is shown for this family.</p>}
     {members.length ? <div className="family-list">{members.map((member, index) => {
       const dateOfBirth = dateLabel(member.dateOfBirth, '');
       return <section className="member-card" key={member.memberId ?? member.id ?? index}>

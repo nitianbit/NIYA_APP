@@ -2,7 +2,7 @@ import { ChevronRight, IdCard, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { HomeClaims } from '../components/HomeClaims';
 import { RelationshipAvatar } from '../components/RelationshipAvatar';
-import { coveredFamilyMembers, dateLabel, rupees, type Overview } from '../lib/api';
+import { displayFamilyMembers, dateLabel, rupees, type Overview } from '../lib/api';
 import { getApiBaseUrl } from '../lib/config';
 import { useSession } from '../lib/session';
 import { HOSPITAL_SEARCH_URL } from './HospitalsScreen';
@@ -15,8 +15,8 @@ export default function HomeScreen() {
   const { profile, covers, claims } = overview;
   const primary = covers.find((cover) => cover.type !== 'topup') ?? covers[0];
   const firstName = profile.fullName.trim().split(/\s+/)[0];
-  const members = coveredFamilyMembers(covers);
-  const familyCount = `${members.length} covered ${members.length === 1 ? 'member' : 'members'}`;
+  const members = displayFamilyMembers(overview);
+  const familyCount = `${members.length} ${covers.length ? 'covered' : 'family'} ${members.length === 1 ? 'member' : 'members'}`;
   const canScroll = members.length > 3;
   const logoPath = profile.corporateLogoUrl ?? '';
   const logoUrl = failedLogo !== overview && /^\/api\/corporate-logos\/[a-f0-9]{24}$/i.test(logoPath)
@@ -45,7 +45,7 @@ export default function HomeScreen() {
         </div>
         {members.length > 0 && <ul
           className={canScroll ? 'home-family-people home-family-scroll' : 'home-family-people'}
-          aria-label="Covered family members" tabIndex={canScroll ? 0 : undefined}
+          aria-label={covers.length ? 'Covered family members' : 'Family members'} tabIndex={canScroll ? 0 : undefined}
         >
           {members.map((member, index) => (
             <li key={member.memberId ?? member.id ?? index}>

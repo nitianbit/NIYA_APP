@@ -95,7 +95,13 @@ export async function api<T>(path: string, options: {
   } finally { clearTimeout(timeout); }
 }
 
-export function coveredFamilyMembers(covers: Overview['covers']): Member[] {
+export function displayFamilyMembers({ profile, family, covers }: Overview): Member[] {
+  if (!covers.length) {
+    return [{
+      id: profile.id, fullName: profile.fullName, relation: 'Self',
+      dateOfBirth: profile.dateOfBirth, gender: profile.gender,
+    }, ...family];
+  }
   const seen = new Set<string>();
   return covers.flatMap(cover => cover.members).filter(member => {
     const id = member.memberId ?? member.id;
