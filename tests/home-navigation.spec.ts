@@ -165,3 +165,22 @@ test('e-card action still opens and sign out still works', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();
 });
+
+test('page titles receive focus without a visible outline and controls keep it', async ({ page }) => {
+  await signIn(page);
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('link', { name: 'Profile', exact: true }).press('Enter');
+  const profile = page.getByRole('heading', { name: 'Your profile', exact: true });
+  await expect(profile).toBeFocused();
+  await expect(profile).toHaveCSS('outline-style', 'none');
+
+  await page.keyboard.press('Tab');
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
+  await expect(signOut).toBeFocused();
+  await expect(signOut).toHaveCSS('outline-style', 'solid');
+
+  await nav.getByRole('link', { name: 'Home', exact: true }).press('Enter');
+  const home = page.getByRole('heading', { name: 'Hi, Priya', exact: true });
+  await expect(home).toBeFocused();
+  await expect(home).toHaveCSS('outline-style', 'none');
+});
