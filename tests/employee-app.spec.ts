@@ -12,6 +12,7 @@ const father = {
   id: 'dependent-1', fullName: 'Ravi Example', relation: 'Father',
   gender: 'Male', dateOfBirth: 19600220,
 };
+const logoPath = '/api/corporate-logos/0123456789abcdef01234567';
 const overview: Overview = {
   profile: employee,
   family: [father],
@@ -47,6 +48,12 @@ async function mockApi(page: Page, data: Overview = overview) {
       await route.fulfill(state.wrongCode
         ? { status: 400, json: { message: 'The verification code is not correct.' } }
         : { json: { accessToken: bearer } });
+      return;
+    }
+    if (path === logoPath) {
+      await route.fulfill({ contentType: 'image/png', body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==', 'base64',
+      ) });
       return;
     }
     if (path === '/api/employee/app/overview') {
@@ -95,7 +102,6 @@ test('employee signs in, sees their family and separate covers, and signs out', 
     .toHaveCSS('background-position', '50% 100%');
   await expect(fatherCard.getByText('20 Feb 1960', { exact: true })).toBeVisible();
   await expect(fatherCard.getByText('Male', { exact: true })).toBeVisible();
-  await expect(page.getByText('This is your family roster.', { exact: false })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Cover', exact: true }).click();
   const base = page.getByRole('region', { name: 'Example Base GMI', exact: true });
@@ -111,6 +117,7 @@ test('employee signs in, sees their family and separate covers, and signs out', 
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Profile', exact: true }).click();
   await expect(page.getByText(employee.email, { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Your family', exact: true })).toHaveCount(0);
   await expect(page.getByText('10 Jan 1990', { exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Your cover', exact: true })).toBeVisible();
@@ -171,25 +178,65 @@ test('an expired session on refresh removes private screens and asks the employe
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();
 });
 
-test('missing roster details and no current cover remain useful without inventing policy data', async ({ page }) => {
+test('employees without cover see only their available profile details', async ({ page }) => {
   const empty: Overview = {
-    profile: { ...employee, dateOfBirth: null, gender: '', phone: '', dateOfJoining: null },
-    family: [], covers: [],
+    profile: { ...employee, dateOfBirth: null, gender: '', phone: '', department: ' ', dateOfJoining: null },
+    family: [father], covers: [],
   };
   await mockApi(page, empty);
   await signIn(page);
   await expect(page.getByRole('heading', { name: 'No current cover to show', exact: true })).toBeVisible();
   await expect(page.getByText(/Your P&C team can help if you expected a policy here/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /1 on your roster/ })).toBeVisible();
-  const family = page.getByRole('region', { name: 'Your family', exact: true });
-  await expect(family.locator('.avatar')).toHaveText('PE');
-  await expect(family.locator('.relationship-avatar')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /View family/ })).toHaveCount(0);
+  await expect(page.getByText(father.fullName, { exact: true })).toHaveCount(0);
+  await expect(page.locator('.home-company-logo')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View e-cards', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /View family/ }).click();
-  await expect(page.getByRole('heading', { name: 'No dependents on your roster', exact: true })).toBeVisible();
-  await expect(page.getByText('Not on file', { exact: true })).toHaveCount(2);
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('link', { name: 'Profile', exact: true }).click();
+  const details = page.getByRole('region', { name: 'Employee details' });
+  await expect(details.getByText(employee.email, { exact: true })).toBeVisible();
+  await expect(details.getByText(/Mobile number|Date of birth|Gender|Department|Date of joining|Not on file/)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Your family', exact: true })).toHaveCount(0);
+  await page.evaluate(() => { window.location.hash = '#/family'; });
+  await expect(page.getByRole('heading', { name: 'No family members currently covered' })).toBeVisible();
+  await expect(page.getByText(father.fullName, { exact: true })).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Cover', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'No current cover to show', exact: true })).toBeVisible();
   await expect(page.getByText(/ask your P&C team to check your enrolment/)).toBeVisible();
   await expect(page.getByText('Shared family sum insured', { exact: true })).toHaveCount(0);
+});
+
+test('home scrolls through each covered member, including a top-up-only dependent', async ({ page }) => {
+  const son = { id: 'son', fullName: 'Son Example', relation: 'Son' };
+  const daughter = { id: 'daughter', fullName: 'Daughter Example', relation: 'Daughter' };
+  const spouse = { id: 'spouse', fullName: 'Spouse Example', relation: 'Spouse' };
+  const uncovered = { id: 'mother', fullName: 'Uncovered Example', relation: 'Mother' };
+  const [base, topup] = overview.covers;
+  await page.setViewportSize({ width: 320, height: 740 });
+  await mockApi(page, {
+    ...overview, profile: { ...employee, corporateLogoUrl: logoPath },
+    family: [father, son, daughter, spouse, uncovered],
+    covers: [
+      { ...base, members: [...base.members, son, daughter] },
+      { ...topup, members: [...topup.members, spouse] },
+    ],
+  });
+  await signIn(page);
+  const logo = page.locator('.home-company-logo');
+  await expect(logo).toHaveAttribute('src', logoPath);
+  await expect(logo).toHaveJSProperty('naturalWidth', 1);
+  const people = page.getByRole('list', { name: 'Covered family members' });
+  await expect(people.getByRole('listitem')).toHaveCount(5);
+  await expect(people.getByText(uncovered.fullName, { exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await people.focus();
+  await people.press('ArrowRight');
+  await expect.poll(() => people.evaluate(list => list.scrollLeft)).toBeGreaterThan(0);
+  const last = people.getByText(spouse.fullName, { exact: true });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.getByRole('link', { name: '5 covered members. View family' }).click();
+  await expect(page.getByRole('heading', { name: spouse.fullName, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: uncovered.fullName, exact: true })).toHaveCount(0);
+  await expect(page.getByText(/roster|Not on file/)).toHaveCount(0);
 });

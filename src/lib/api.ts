@@ -21,6 +21,7 @@ export type Overview = {
     department: string;
     dateOfJoining: number | null;
     corporateName: string;
+    corporateLogoUrl?: string;
   };
   claims?: { enabled: boolean; mode: 'fake' | 'demo' | 'mediassist_uat' | 'disabled'; intimation: boolean; reimbursement: boolean; documentHandlingEnabled: boolean };
   family: Member[];
@@ -94,16 +95,27 @@ export async function api<T>(path: string, options: {
   } finally { clearTimeout(timeout); }
 }
 
-export function dateLabel(value?: number | null): string {
-  if (!Number.isInteger(value)) return 'Not on file';
+export function coveredFamilyMembers(covers: Overview['covers']): Member[] {
+  const seen = new Set<string>();
+  return covers.flatMap(cover => cover.members).filter(member => {
+    const id = member.memberId ?? member.id;
+    if (!id) return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+export function dateLabel(value?: number | null, fallback = 'Not on file'): string {
+  if (!Number.isInteger(value)) return fallback;
   const raw = String(value);
-  if (!/^\d{8}$/.test(raw)) return 'Not on file';
+  if (!/^\d{8}$/.test(raw)) return fallback;
   const year = Number(raw.slice(0, 4));
   const month = Number(raw.slice(4, 6));
   const day = Number(raw.slice(6, 8));
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1
-    || date.getUTCDate() !== day) return 'Not on file';
+    || date.getUTCDate() !== day) return fallback;
   return date.toLocaleDateString('en-IN', {
     day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
   });

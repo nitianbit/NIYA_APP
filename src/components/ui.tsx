@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import niyaLogo from '../assets/niya-logo.jpg';
 
 export function Brand() {
@@ -21,13 +21,8 @@ export function Empty({ title, children }: { title: string; children: ReactNode 
 }
 
 export function Detail({ label, value }: { label: string; value?: string | null }) {
-  return <div className="detail"><dt>{label}</dt><dd>{value?.trim() || 'Not on file'}</dd></div>;
-}
-
-export function RouteLink({ href, children, className = '' }: {
-  href: string; children: ReactNode; className?: string;
-}) {
-  return <a className={`route-link ${className}`} href={href}>{children}<ArrowRight size={19} aria-hidden="true" /></a>;
+  const text = value?.trim();
+  return text ? <div className="detail"><dt>{label}</dt><dd>{text}</dd></div> : null;
 }
 
 export function initials(name: string): string {

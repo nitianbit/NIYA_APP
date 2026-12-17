@@ -1,48 +1,60 @@
 import { ChevronRight, IdCard, MapPin } from 'lucide-react';
+import { useState } from 'react';
 import { HomeClaims } from '../components/HomeClaims';
 import { RelationshipAvatar } from '../components/RelationshipAvatar';
-import { dateLabel, rupees, type Member } from '../lib/api';
+import { coveredFamilyMembers, dateLabel, rupees, type Overview } from '../lib/api';
+import { getApiBaseUrl } from '../lib/config';
 import { useSession } from '../lib/session';
 import { HOSPITAL_SEARCH_URL } from './HospitalsScreen';
 
 export default function HomeScreen() {
   const { overview, token } = useSession();
+  const [failedLogo, setFailedLogo] = useState<Overview | null>(null);
   if (!overview) return null;
 
-  const { profile, covers, family, claims } = overview;
+  const { profile, covers, claims } = overview;
   const primary = covers.find((cover) => cover.type !== 'topup') ?? covers[0];
   const firstName = profile.fullName.trim().split(/\s+/)[0];
-  const members: Member[] = primary?.members ?? [{ ...profile, relation: 'Self' }, ...family];
-  const familyCount = primary
-    ? `${members.length} covered ${members.length === 1 ? 'member' : 'members'}`
-    : `${members.length} on your roster`;
+  const members = coveredFamilyMembers(covers);
+  const familyCount = `${members.length} covered ${members.length === 1 ? 'member' : 'members'}`;
+  const canScroll = members.length > 3;
+  const logoPath = profile.corporateLogoUrl ?? '';
+  const logoUrl = failedLogo !== overview && /^\/api\/corporate-logos\/[a-f0-9]{24}$/i.test(logoPath)
+    ? getApiBaseUrl() + logoPath : null;
   const parentLimit = primary?.parentCoverLimit;
-  const coverEnd = primary ? dateLabel(primary.periodEnd) : null;
+  const coverEnd = dateLabel(primary?.periodEnd, '');
 
   return <div className="home-screen">
     <div className="home-welcome">
       <h1 id="page-title" tabIndex={-1}>{firstName ? `Hi, ${firstName}` : 'Welcome back'}</h1>
-      {profile.corporateName && <p>{profile.corporateName}</p>}
+      {profile.corporateName && <div className="home-company">
+        {logoUrl && <img className="home-company-logo" src={logoUrl} alt="" width={34} height={34}
+          onError={() => setFailedLogo(overview)} />}
+        <p>{profile.corporateName}</p>
+      </div>}
     </div>
 
     <section className="home-family" aria-labelledby="home-family-title">
       <div className="home-family-top">
         <div className="home-family-heading">
           <h2 id="home-family-title">Your family</h2>
-          <a href="#/family" aria-label={`${familyCount}. View family`}>
+          {members.length > 0 && <a href="#/family" aria-label={`${familyCount}. View family`}>
             {familyCount}
             <ChevronRight size={17} aria-hidden="true" />
-          </a>
+          </a>}
         </div>
-        {members.length ? <ul className="home-family-people">
-          {members.slice(0, 3).map((member, index) => (
+        {members.length > 0 && <ul
+          className={canScroll ? 'home-family-people home-family-scroll' : 'home-family-people'}
+          aria-label="Covered family members" tabIndex={canScroll ? 0 : undefined}
+        >
+          {members.map((member, index) => (
             <li key={member.memberId ?? member.id ?? index}>
               <RelationshipAvatar member={member} />
               <strong>{member.fullName}</strong>
-              <span>{member.relation || 'Relation not on file'}</span>
+              {member.relation && <span className="home-family-relation">{member.relation}</span>}
             </li>
           ))}
-        </ul> : <p className="home-family-empty">No members currently covered.</p>}
+        </ul>}
       </div>
 
       {primary ? <div className="home-cover-summary">
@@ -55,7 +67,7 @@ export default function HomeScreen() {
         </div>
         <div className="home-cover-action">
           <a href="#/cover">View cover <ChevronRight size={17} aria-hidden="true" /></a>
-          {coverEnd && coverEnd !== 'Not on file' && <p>Until {coverEnd}</p>}
+          {coverEnd && <p>Until {coverEnd}</p>}
         </div>
         {parentLimit != null && parentLimit > 0 && parentLimit < primary.sumInsured && (
           <p className="home-cover-limit">

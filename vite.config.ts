@@ -25,7 +25,7 @@ export default defineConfig(({ command, mode }) => {
     "default-src 'self'",
     `script-src 'self'${command === 'serve' ? " 'unsafe-inline'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${apiOrigin ? ` ${apiOrigin}/api/corporate-logos/` : ''}`,
     "font-src 'self'",
     `connect-src ${connect}`,
     "object-src 'none'",

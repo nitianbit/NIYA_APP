@@ -60,7 +60,7 @@ function EmployeeApp() {
         : route === 'hospitals' ? <HospitalsScreen /> : route === 'ecards' ? <EcardsScreen /> : claimsRoute ? <ClaimsScreen key={route} startNew={route === 'claims/new'} /> : route === 'cover' ? <CoverScreen /> : route === 'family' ? <FamilyScreen /> : route === 'profile' ? <ProfileScreen /> : <HomeScreen />}
     </main>
     {overview ? <nav className={showClaimsTab ? 'bottom-nav bottom-nav-with-claims' : 'bottom-nav'} aria-label="Main navigation"><div>
-      <a href="#/home" aria-current={route === 'home' ? 'page' : undefined}><Home size={22} aria-hidden="true" /><span>Home</span></a>
+      <a href="#/home" aria-current={route === 'home' || route === 'family' ? 'page' : undefined}><Home size={22} aria-hidden="true" /><span>Home</span></a>
       <a href="#/cover" aria-current={route === 'cover' ? 'page' : undefined}><ShieldCheck size={22} aria-hidden="true" /><span>Cover</span></a>
       {showClaimsTab && (
         <a href="#/claims" aria-current={claimsRoute ? 'page' : undefined}>
@@ -68,7 +68,7 @@ function EmployeeApp() {
         </a>
       )}
       <a href={HOSPITAL_SEARCH_URL} target="_blank" rel="noopener noreferrer"><Building2 size={22} aria-hidden="true" /><span>Hospitals</span></a>
-      <a href="#/profile" aria-current={route === 'profile' || route === 'family' ? 'page' : undefined}><UserRound size={22} aria-hidden="true" /><span>Profile</span></a>
+      <a href="#/profile" aria-current={route === 'profile' ? 'page' : undefined}><UserRound size={22} aria-hidden="true" /><span>Profile</span></a>
     </div></nav> : null}
   </div>;
 }

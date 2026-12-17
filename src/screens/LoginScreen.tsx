@@ -78,8 +78,8 @@ export default function LoginScreen() {
             autoComplete="username" autoCapitalize="none" spellCheck={false}
             readOnly={step === 'code'} disabled={busy} required
             placeholder="Your work email or mobile number"
-            aria-describedby="roster-help" />
-          <p className="field-help" id="roster-help">Use the contact details on your company roster.</p>
+            aria-describedby="login-contact-help" />
+          <p className="field-help" id="login-contact-help">Use the email or mobile number registered with your company.</p>
           {step === 'code' ? <div className="code-field">
             <label htmlFor="verification-code">Verification code</label>
             <input id="verification-code" ref={codeInput} name="one-time-code" value={code}
