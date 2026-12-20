@@ -3,7 +3,7 @@ import type { Overview } from '../src/lib/api';
 import type { ClaimDetails, ClaimSummary } from '../src/lib/claim-cases';
 const bearer = 'tok';
 const employee: Overview['profile'] = { id: 'e1', fullName: 'Priya Example', employeeCode: 'EX-001', email: 'priya@example.test', phone: '+919000000001', gender: 'Female', dateOfBirth: 19900110, department: 'Operations', dateOfJoining: 20200115, corporateName: 'Example Industries' };
-const father = { id: 'd1', fullName: 'Ravi Example', relation: 'Father', gender: 'Male', dateOfBirth: 19600220 };
+const father = { id: 'd1', fullName: 'rAVI   EXAMPLE McDonald-DeSouza II', relation: 'Father', gender: 'Male', dateOfBirth: 19600220 };
 const overview: Overview = { profile: employee, claims: { enabled: true, mode: 'demo', intimation: true, reimbursement: true, documentHandlingEnabled: true }, family: [father], covers: [
   { id: 'b1', name: 'Example Base GMI', type: 'base', periodStart: 20260101, periodEnd: 20261231, sumInsured: 500000, parentCoverLimit: 300000, members: [{ ...employee, relation: 'Self' }, father] },
   { id: 't1', name: 'Example Optional Top-up', type: 'topup', periodStart: 20260101, periodEnd: 20261231, sumInsured: 1000000, parentCoverLimit: 400000, members: [{ ...employee, relation: 'Self' }] }] };
@@ -18,7 +18,7 @@ async function signIn(page: Page, options: {
     if (path.endsWith('/otp/request')) return route.fulfill({ json: { cooldownSeconds: 60 } });
     if (path.endsWith('/otp/verify')) return route.fulfill({ json: { accessToken: bearer } });
     if (path.endsWith('/overview')) return route.fulfill({ json: data });
-    if (path.endsWith('/ecards')) return route.fulfill({ json: { cards: [{ id: 'k1', title: 'Card A', source: 'link', url: 'https://example.test/c', contentType: null }] } });
+    if (path.endsWith('/ecards')) return route.fulfill({ json: { cards: [{ id: 'k1', title: 'Health e-card', source: 'link', url: 'https://example.test/c', contentType: null }] } });
     if (path.endsWith('/claims/options')) return route.fulfill({ json: {
       availability: { enabled: true }, policies: data.covers,
     } });
@@ -44,6 +44,7 @@ async function signIn(page: Page, options: {
 
 test('home shortcuts navigate and the empty claims row opens filing', async ({ page }) => {
   await signIn(page);
+  await expect(page.getByText('Ravi Example McDonald-DeSouza II', { exact: true })).toBeVisible();
   const external = page.getByRole('link', { name: 'Find a hospital', exact: true });
   await expect(external).toHaveAttribute('href', 'https://mediassisttpa.in/network-hospital-search/');
   await expect(external).toHaveAttribute('target', '_blank');
@@ -56,6 +57,7 @@ test('home shortcuts navigate and the empty claims row opens filing', async ({ p
   ] as const) {
     await page.getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    if (heading !== 'Your e-cards') await expect(page.getByText('Ravi Example McDonald-DeSouza II', { exact: true })).toBeVisible();
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home', exact: true }).click();
   }
 
@@ -158,12 +160,28 @@ test('bottom nav and header stay clickable under the blur layers', async ({ page
 test('e-card action still opens and sign out still works', async ({ page }) => {
   await signIn(page);
   await page.goto('/#/ecards');
+  await expect(page.getByRole('heading', { name: 'Medical insurance e-card', exact: true })).toBeVisible();
+  const support = page.getByRole('link', { name: 'support@niyacovr.com' });
+  await expect(support).toHaveAttribute('href', 'mailto:support@niyacovr.com');
   const open = page.getByRole('link', { name: /Open e-card/ });
   await expect(open).toHaveAttribute('href', 'https://example.test/c');
   await expect(open).toBeVisible();
   await page.goto('/#/profile');
+  await expect(page.getByText('Your personal details and workplace information.')).toBeVisible();
+  await expect(support).toHaveAttribute('href', 'mailto:support@niyacovr.com');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();
+});
+
+test('image-only e-cards keep their custom title and need no password hint', async ({ page }) => {
+  await signIn(page);
+  await page.route('**/api/employee/app/ecards', route => route.fulfill({ json: {
+    passwordHint: 'Use your employee ID.',
+    cards: [{ id: 'img', title: 'Family card', source: 'file', contentType: 'image/png' }],
+  } }));
+  await page.goto('/#/ecards');
+  await expect(page.getByRole('heading', { name: 'Family card', exact: true })).toBeVisible();
+  await expect(page.getByText('Password hint')).toHaveCount(0);
 });
 
 test('page titles receive focus without a visible outline and controls keep it', async ({ page }) => {
@@ -174,6 +192,10 @@ test('page titles receive focus without a visible outline and controls keep it',
   await expect(profile).toBeFocused();
   await expect(profile).toHaveCSS('outline-style', 'none');
 
+  await page.keyboard.press('Tab');
+  const support = page.getByRole('link', { name: 'support@niyacovr.com' });
+  await expect(support).toBeFocused();
+  await expect(support).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Tab');
   const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
   await expect(signOut).toBeFocused();

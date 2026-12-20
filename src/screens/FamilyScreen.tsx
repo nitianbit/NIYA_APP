@@ -1,5 +1,5 @@
 import { RelationshipAvatar } from '../components/RelationshipAvatar';
-import { Detail, Empty, PageHeading } from '../components/ui';
+import { Detail, Empty, PageHeading, displayName } from '../components/ui';
 import { displayFamilyMembers, dateLabel } from '../lib/api';
 import { useSession } from '../lib/session';
 
@@ -16,7 +16,7 @@ export default function FamilyScreen() {
       return <section className="member-card" key={member.memberId ?? member.id ?? index}>
         <div className="member-heading">
           <RelationshipAvatar member={member} />
-          <div><h2>{member.fullName}</h2>{member.relation && <p>{member.relation}</p>}</div>
+          <div><h2>{displayName(member.fullName)}</h2>{member.relation && <p>{member.relation}</p>}</div>
         </div>
         {(dateOfBirth || member.gender?.trim()) && <dl className="member-details">
           <Detail label="Date of birth" value={dateOfBirth} />

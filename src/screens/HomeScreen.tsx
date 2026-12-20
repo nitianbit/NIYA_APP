@@ -1,5 +1,6 @@
 import { ChevronRight, IdCard, MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { displayName } from '../components/ui';
 import { HomeClaims } from '../components/HomeClaims';
 import { RelationshipAvatar } from '../components/RelationshipAvatar';
 import { displayFamilyMembers, dateLabel, rupees, type Overview } from '../lib/api';
@@ -14,7 +15,7 @@ export default function HomeScreen() {
 
   const { profile, covers, claims } = overview;
   const primary = covers.find((cover) => cover.type !== 'topup') ?? covers[0];
-  const firstName = profile.fullName.trim().split(/\s+/)[0];
+  const firstName = displayName(profile.fullName).split(/\s+/)[0];
   const members = displayFamilyMembers(overview);
   const familyCount = `${members.length} ${covers.length ? 'covered' : 'family'} ${members.length === 1 ? 'member' : 'members'}`;
   const canScroll = members.length > 3;
@@ -50,7 +51,7 @@ export default function HomeScreen() {
           {members.map((member, index) => (
             <li key={member.memberId ?? member.id ?? index}>
               <RelationshipAvatar member={member} />
-              <strong>{member.fullName}</strong>
+              <strong>{displayName(member.fullName)}</strong>
               {member.relation && <span className="home-family-relation">{member.relation}</span>}
             </li>
           ))}

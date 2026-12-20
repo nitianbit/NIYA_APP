@@ -215,6 +215,7 @@ svg { flex-shrink: 0; }
 @media (max-width: 540px) { .claim-form fieldset { grid-template-columns: minmax(0, 1fr); } .claim-list button { align-items: flex-start; } }
 
 .ecard-list { margin-block: 24px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 0 20px; box-shadow: var(--card-shadow); }
+.ecard-list > .info-note { margin: 20px 0 0; overflow-wrap: anywhere; }
 .ecard-row { display: flex; align-items: flex-start; gap: 15px; padding-block: 20px; border-bottom: 1px solid var(--line); }
 .ecard-row:last-child { border-bottom: 0; }
 .ecard-row > svg { flex-shrink: 0; color: var(--blue); background: var(--sky); border-radius: 12px; padding: 8px; box-sizing: content-box; }

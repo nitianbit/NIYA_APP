@@ -25,6 +25,19 @@ export function Detail({ label, value }: { label: string; value?: string | null 
   return text ? <div className="detail"><dt>{label}</dt><dd>{text}</dd></div> : null;
 }
 
+export function SupportEmail() {
+  const email = 'support@niyacovr.com';
+  return <a href={'mailto:' + email}>{email}</a>;
+}
+
+export function displayName(name: string): string {
+  return name.trim().replace(/\s+/gu, ' ').replace(/\p{L}[\p{L}\p{M}]*/gu, word => {
+    // Preserve intentional capitals in names like McDonald and suffixes like II.
+    if (/^(?:\p{Lu}\p{Ll}+){2,}$/u.test(word) || /^(?:II|III|IV|V|VI|VII|VIII|IX|X)$/.test(word)) return word;
+    return word.toLowerCase().replace(/^\p{L}/u, first => first.toUpperCase());
+  });
+}
+
 export function initials(name: string): string {
   return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'N';
 }

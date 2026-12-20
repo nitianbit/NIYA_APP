@@ -6,6 +6,11 @@ test('an unenrolled employee signs in, sees only their e-cards and downloads a p
   const fixture = await (await request.get(`${backend}/__test/ecards/fixture`)).json();
   const login = await request.post(`${backend}/api/auth/login`, { data: { email: 'broker_admin@example.test', password: 'Synthetic-F25-password-72!' } });
   const headers = { Authorization: `Bearer ${(await login.json()).accessToken}` };
+  const passwordHint = info.project.name === 'mobile' ? 'Use your member number.' : '';
+  const update = await request.patch(backend + '/api/ecards/password-hint', {
+    headers, data: { corporateId: fixture.corporateId, passwordHint },
+  });
+  expect(update.status()).toBe(200);
   const title = `Family PDF ${info.project.name}`;
   const saved = await request.post(`${backend}/api/ecards/file`, { headers, multipart: {
     corporateId: fixture.corporateId, employeeId: fixture.employeeId, title, expectedVersion: '0',
@@ -22,6 +27,7 @@ test('an unenrolled employee signs in, sees only their e-cards and downloads a p
   await expect(page.getByRole('heading', { name: 'No current cover to show' })).toBeVisible();
   await page.getByRole('link', { name: 'View e-cards', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your e-cards', exact: true })).toBeVisible();
+  await expect(page.getByText(passwordHint || 'If your e-card asks for a password, use your employee ID.')).toBeVisible();
   const card = page.locator('.ecard-row').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
   const pending = page.waitForEvent('download'); await card.getByRole('button', { name: 'Download e-card' }).click();
   const downloaded = await pending; expect(downloaded.suggestedFilename()).toBe('niya-ecard.pdf'); expect(await downloaded.failure()).toBeNull();
