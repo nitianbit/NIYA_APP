@@ -167,7 +167,8 @@ test('e-card action still opens and sign out still works', async ({ page }) => {
   await expect(open).toHaveAttribute('href', 'https://example.test/c');
   await expect(open).toBeVisible();
   await page.goto('/#/profile');
-  await expect(page.getByText('Your employee and contact details.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your profile', exact: true })).toBeVisible();
+  await expect(page.locator('.page-heading p')).toHaveCount(0);
   await expect(support).toHaveAttribute('href', 'mailto:support@niyacovr.com');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();

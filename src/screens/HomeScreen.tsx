@@ -28,10 +28,10 @@ export default function HomeScreen() {
   return <div className="home-screen">
     <div className="home-welcome">
       <h1 id="page-title" tabIndex={-1}>{firstName ? `Hi, ${firstName}` : 'Welcome back'}</h1>
-      {profile.corporateName && <div className="home-company">
-        {logoUrl && <img className="home-company-logo" src={logoUrl} alt="" width={34} height={34}
-          onError={() => setFailedLogo(overview)} />}
-        <p>{profile.corporateName}</p>
+      {(profile.corporateName || logoUrl) && <div className="home-company">
+        {logoUrl && <img className="home-company-logo" src={logoUrl} alt={profile.corporateName ? '' : 'Company logo'}
+          width={34} height={34} onError={() => setFailedLogo(overview)} />}
+        {profile.corporateName && <p>{profile.corporateName}</p>}
       </div>}
     </div>
 

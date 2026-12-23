@@ -27,7 +27,7 @@ export default function ProfileScreen() {
   }
 
   return <>
-    <PageHeading title="Your profile" description="Your employee and contact details." />
+    <PageHeading title="Your profile" />
     <section className="profile-card">
       <span className="avatar avatar-profile" aria-hidden="true">{initials(profile.fullName)}</span>
       <h2>{displayName(profile.fullName)}</h2>

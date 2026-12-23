@@ -178,6 +178,31 @@ test('an expired session on refresh removes private screens and asks the employe
   await expect(page.getByRole('button', { name: 'Send verification code', exact: true })).toBeVisible();
 });
 
+test('company name and logo can be hidden independently on refresh', async ({ page }) => {
+  const data: Overview = { ...overview, profile: { ...employee, corporateName: '', corporateLogoUrl: logoPath } };
+  await mockApi(page, data);
+  await signIn(page);
+  const company = page.getByText(employee.corporateName, { exact: true });
+  const refresh = page.getByRole('button', { name: 'Refresh your details' });
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(page.getByRole('img', { name: 'Company logo' })).toHaveJSProperty('naturalWidth', 1);
+  await expect(company).toHaveCount(0);
+  await nav.getByRole('link', { name: 'Profile' }).click();
+  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
+  await expect(company).toHaveCount(0);
+  await nav.getByRole('link', { name: 'Home' }).click();
+  await expect(page.locator('.home-company')).toBeVisible();
+  delete data.profile.corporateLogoUrl;
+  await refresh.click();
+  await expect(page.locator('.home-company')).toHaveCount(0);
+  data.profile.corporateName = employee.corporateName;
+  await refresh.click();
+  await expect(company).toBeVisible();
+  await expect(page.locator('.home-company-logo')).toHaveCount(0);
+  await nav.getByRole('link', { name: 'Profile' }).click();
+  await expect(page.locator('.profile-card')).toContainText(employee.corporateName);
+});
+
 test('employees without cover see their family and available profile details', async ({ page }) => {
   const empty: Overview = {
     profile: { ...employee, dateOfBirth: null, gender: '', phone: '', department: ' ', dateOfJoining: null },
