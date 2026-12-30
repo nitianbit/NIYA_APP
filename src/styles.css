@@ -81,6 +81,8 @@ svg { flex-shrink: 0; }
 .limit-note p { margin-top: 6px; color: #72574c; }
 .policy-period { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--muted); }
 .policy-period svg { margin-top: 2px; }
+.benefits-guide { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 8px; }
+.benefits-guide + .policy-members { margin-top: 8px; }
 .policy-members { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
 .policy-members h3 { display: flex; align-items: center; gap: 8px; }
 .count-badge { display: inline-grid; place-items: center; height: 23px; min-width: 23px; padding: 0 8px; background: var(--sky); font-size: 11px; font-weight: 700; border-radius: 999px; color: #2c5f8d; }

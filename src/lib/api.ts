@@ -33,6 +33,7 @@ export type Overview = {
     periodEnd: number;
     sumInsured: number;
     parentCoverLimit: number | null;
+    hasBenefitDeck?: boolean;
     members: Member[];
   }[];
 };
@@ -55,7 +56,7 @@ export async function api<T>(path: string, options: {
     throw new Error('Invalid NIYA API path.');
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), options.formData ? 120_000 : 15_000);
+  const timeout = setTimeout(() => controller.abort(), options.formData || options.response === 'blob' ? 120_000 : 15_000);
   try {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(options.query ?? {})) {

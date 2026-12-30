@@ -266,3 +266,44 @@ test('home scrolls through each covered member, including a top-up-only dependen
   await expect(page.getByRole('heading', { name: uncovered.fullName, exact: true })).toHaveCount(0);
   await expect(page.getByText(/roster|Not on file/)).toHaveCount(0);
 });
+
+test('only the policy with a published guide offers authenticated PDF access', async ({ page }) => {
+  await page.setContent('<p>Example employee benefits guide</p>');
+  const guide = await page.pdf();
+  await mockApi(page, { ...overview, covers: overview.covers.map(cover => ({
+    ...cover, hasBenefitDeck: cover.type === 'topup',
+  })) });
+  let requests = 0;
+  await page.route('**/api/employee/app/covers/topup-1/benefit-deck', async route => {
+    expect(route.request().headers().authorization).toBe(`Bearer ${bearer}`);
+    requests++;
+    if (requests === 1) await route.fulfill({ status: 404, json: { error: 'Unavailable' } });
+    else await route.fulfill({ contentType: 'application/pdf', body: guide });
+  });
+  await signIn(page);
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Cover', exact: true }).click();
+  const base = page.getByRole('region', { name: 'Example Base GMI', exact: true });
+  const topup = page.getByRole('region', { name: 'Example Optional Top-up', exact: true });
+  await expect(base.getByRole('button', { name: /benefits guide/i })).toHaveCount(0);
+  const download = topup.getByRole('button', { name: 'Download benefits guide PDF' });
+  await expect(download).toBeVisible();
+  expect(requests).toBe(0);
+  await download.click();
+  await expect(topup.getByRole('alert')).toContainText('Refresh your cover');
+  const saved = page.waitForEvent('download');
+  await download.click();
+  expect((await saved).suggestedFilename()).toBe('benefits-guide.pdf');
+  await expect(topup.getByRole('alert')).toHaveCount(0);
+  const view = topup.getByRole('button', { name: 'View benefits guide' });
+  if (!(await page.evaluate(() => navigator.pdfViewerEnabled))) {
+    await expect(view).toHaveCount(0);
+    expect(requests).toBe(2);
+    return;
+  }
+  const popup = page.waitForEvent('popup');
+  await view.click();
+  const pdf = await popup;
+  await expect(pdf).toHaveURL(/^blob:/);
+  await pdf.close();
+  expect(requests).toBe(3);
+});

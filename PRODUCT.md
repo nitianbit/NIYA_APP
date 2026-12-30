@@ -8,7 +8,7 @@ Employees use NIYA to understand their own family cover independently of an enro
 - Home: show the employee's company, cover summary and entry points to the available core screens.
 - Profile: display the employee's own details and sign out.
 - Family: display the roster family. Keep roster membership distinct from membership covered by a particular policy.
-- Cover: display current policies, their covered members, shared family sum insured, any lower parent/in-law limit and policy dates returned by the API.
+- Cover: display current policies, their covered members, shared family sum insured, any lower parent/in-law limit and policy dates returned by the API. Show a benefits guide only when published for that corporate policy and the employee has current cover. Internal policy documents stay private.
 
 These screens are read-only. A factual or cover change follows the existing staff and endorsement process.
 
